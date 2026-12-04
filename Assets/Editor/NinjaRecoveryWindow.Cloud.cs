@@ -21,6 +21,10 @@ public partial class NinjaRecoveryWindow
     [MenuItem("Ninja/Preparar validacao Hero10 (Cloud)")]
     public static void PrepareHero10Cloud()
     {
+#if UNITY_CLOUD_BUILD
+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("HERO10_DATA_DIR")))
+            throw new InvalidOperationException("Configure o Pre-Build Script da fase 40 para fornecer NinjaData.");
+#endif
         foreach (string file in new[] { "catalogo.json", "modelos.zip", "animacoes.zip" })
         {
             if (!File.Exists(Path.Combine(DataDir, file)))
@@ -65,6 +69,8 @@ public partial class NinjaRecoveryWindow
         }
         AssetDatabase.SaveAssets();
         var scenes = new EditorBuildSettingsScene[models.Length];
+        var scenePaths = models.Select((model, index) =>
+            CloudScenes + "/" + index.ToString("D2") + "_" + model.id + ".unity").ToArray();
         for (int i = 0; i < models.Length; i++)
         {
             var m = models[i];
@@ -107,14 +113,25 @@ public partial class NinjaRecoveryWindow
             player.presentationSeconds = m.clips.Single(c => c.name == "stand_zc").duration;
             player.entranceSeconds = m.clips.Single(c => c.name == "enter").duration;
             player.characterName = m.name;
-            string scenePath = CloudScenes + "/" + i.ToString("D2") + "_" + m.id + ".unity";
+            player.nextScene = scenePaths[(i + 1) % scenePaths.Length];
+            string scenePath = scenePaths[i];
             if (!EditorSceneManager.SaveScene(scene, scenePath)) throw new IOException("Falha ao salvar " + scenePath);
             scenes[i] = new EditorBuildSettingsScene(scenePath, true);
         }
         ValidateHero10ImportedAnimations();
+#if UNITY_CLOUD_BUILD
         EditorBuildSettings.scenes = scenes;
-        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.ninjahero3d.game");
-        EditorUserBuildSettings.buildAppBundle = false;
+        if (EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android)
+        {
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.ninjahero3d.game");
+            EditorUserBuildSettings.buildAppBundle = false;
+        }
+#else
+        EditorBuildSettings.scenes = EditorBuildSettings.scenes
+            .Where(scene => !scene.path.StartsWith(CloudScenes + "/", StringComparison.Ordinal))
+            .Concat(scenes)
+            .ToArray();
+#endif
         AssetDatabase.SaveAssets();
         Debug.Log("Hero10: dez cenas diagnosticas preparadas. Importacao nao comprova fidelidade visual, efeitos, acessorios ou audio.");
     }

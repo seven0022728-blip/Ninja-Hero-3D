@@ -5,6 +5,7 @@ using UnityEngine.SceneManagement;
 public sealed class Hero10CloudValidation : MonoBehaviour
 {
     public string presentation, entrance, idle, characterName;
+    public string nextScene;
     public float presentationSeconds, entranceSeconds;
     Animator animator;
     float idleAt;
@@ -40,7 +41,13 @@ public sealed class Hero10CloudValidation : MonoBehaviour
             PlayThenIdle(entrance, entranceSeconds);
         var sceneCount = SceneManager.sceneCountInBuildSettings;
         if (sceneCount > 0 && GUILayout.Button("Proximo personagem", GUILayout.Height(40)))
-            SceneManager.LoadScene((SceneManager.GetActiveScene().buildIndex + 1) % sceneCount);
+        {
+            int index = string.IsNullOrEmpty(nextScene)
+                ? (SceneManager.GetActiveScene().buildIndex + 1) % sceneCount
+                : SceneUtility.GetBuildIndexByScenePath(nextScene);
+            if (index >= 0)
+                SceneManager.LoadScene(index);
+        }
         GUILayout.EndArea();
     }
 }
