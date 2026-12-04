@@ -1,0 +1,17 @@
+# Unity generated files
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Bb]uild/
+/[Bb]uilds/
+/UserSettings/
+/NinjaData/
+/Assets/GeneratedHero10CloudModels/
+/Assets/GeneratedHero10CloudModels.meta
+/Assets/GeneratedHero10CloudScenes/
+/Assets/GeneratedHero10CloudScenes.meta
+*.keystore
+*.jks
+*.apk
+*.aab
